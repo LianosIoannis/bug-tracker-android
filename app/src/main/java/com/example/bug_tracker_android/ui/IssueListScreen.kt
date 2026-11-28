@@ -1,0 +1,121 @@
+package com.example.bug_tracker_android.ui
+
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.items
+import androidx.compose.material3.Button
+import androidx.compose.material3.Card
+import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Scaffold
+import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
+import androidx.compose.material3.TopAppBar
+import androidx.compose.runtime.Composable
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.dp
+import com.example.bug_tracker_android.data.local.IssueEntity
+import com.example.bug_tracker_android.data.local.SyncState
+
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+fun IssueListScreen(
+    issues: List<IssueEntity>?,
+    failedCount: Int,
+    busy: Boolean,
+    error: String?,
+    syncing: Boolean,
+    syncQueued: Boolean,
+    onCreate: () -> Unit,
+    onOpen: (IssueEntity) -> Unit,
+    onSync: () -> Unit,
+    onRetry: () -> Unit,
+) {
+    Scaffold(
+        topBar = {
+            TopAppBar(
+                title = { Text("Bug Tracker") },
+                actions = {
+                    TextButton(onClick = onSync, enabled = !syncQueued) {
+                        Text(
+                            when {
+                                syncing -> "Syncing…"
+                                syncQueued -> "Sync queued"
+                                else -> "Sync now"
+                            },
+                        )
+                    }
+                },
+            )
+        },
+    ) { insets ->
+        Column(Modifier.fillMaxSize().padding(insets)) {
+            Row(
+                modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 8.dp),
+                horizontalArrangement = Arrangement.spacedBy(12.dp),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                Button(onClick = onCreate, enabled = !busy) { Text("New issue") }
+                if (failedCount > 0) {
+                    TextButton(onClick = onRetry, enabled = !busy) { Text("Retry failed ($failedCount)") }
+                }
+            }
+            if (error != null) {
+                Text(error, Modifier.padding(horizontal = 16.dp), color = MaterialTheme.colorScheme.error)
+            }
+            when {
+                issues == null -> Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
+                    CircularProgressIndicator()
+                }
+                issues.isEmpty() -> Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
+                    Text("No issues yet")
+                }
+                else -> LazyColumn(
+                    contentPadding = PaddingValues(horizontal = 16.dp, vertical = 8.dp),
+                    verticalArrangement = Arrangement.spacedBy(8.dp),
+                ) {
+                    items(issues, key = { it.id }) { issue ->
+                        Card(onClick = { onOpen(issue) }, modifier = Modifier.fillMaxWidth()) {
+                            Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                                Text(issue.title, style = MaterialTheme.typography.titleMedium)
+                                Text(
+                                    "${issue.priority.label()} priority · ${issue.status.label()}",
+                                    style = MaterialTheme.typography.bodyMedium,
+                                )
+                                if (issue.description.isNotBlank()) {
+                                    Text(issue.description, maxLines = 2, overflow = TextOverflow.Ellipsis)
+                                }
+                                Text(
+                                    text = when (issue.syncState) {
+                                        SyncState.PENDING -> "Pending sync"
+                                        SyncState.SYNCED -> "Synced"
+                                        SyncState.FAILED -> "Sync failed"
+                                    },
+                                    style = MaterialTheme.typography.labelMedium,
+                                    color = if (issue.syncState == SyncState.FAILED) {
+                                        MaterialTheme.colorScheme.error
+                                    } else {
+                                        MaterialTheme.colorScheme.onSurfaceVariant
+                                    },
+                                )
+                            }
+                        }
+                    }
+                }
+            }
+        }
+    }
+}
+
+internal fun Enum<*>.label(): String =
+    name.lowercase().replace('_', ' ').replaceFirstChar { it.uppercaseChar() }
