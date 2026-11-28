@@ -40,6 +40,7 @@ class MainActivity : ComponentActivity() {
                 if (draft == null) {
                     val issues by model.issues.collectAsStateWithLifecycle(initialValue = null)
                     val failedCount by model.failedCount.collectAsStateWithLifecycle(initialValue = 0)
+                    val statusFilter by model.statusFilter.collectAsStateWithLifecycle()
                     val work by manualWork.collectAsStateWithLifecycle(initialValue = emptyList())
                     val syncing = work.any { it.state == WorkInfo.State.RUNNING }
                     val syncQueued = work.any { !it.state.isFinished }
@@ -48,6 +49,8 @@ class MainActivity : ComponentActivity() {
                         syncing = syncing,
                         syncQueued = syncQueued,
                         manualSyncFailed = !syncQueued && work.any { it.state == WorkInfo.State.FAILED },
+                        statusFilter = statusFilter,
+                        onStatusFilterChange = model::filterByStatus,
                         onCreate = model::openNew,
                         onOpen = model::openIssue,
                         onSync = ::syncNow,
