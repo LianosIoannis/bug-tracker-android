@@ -42,10 +42,12 @@ class MainActivity : ComponentActivity() {
                     val failedCount by model.failedCount.collectAsStateWithLifecycle(initialValue = 0)
                     val work by manualWork.collectAsStateWithLifecycle(initialValue = emptyList())
                     val syncing = work.any { it.state == WorkInfo.State.RUNNING }
+                    val syncQueued = work.any { !it.state.isFinished }
                     IssueListScreen(
                         issues, failedCount, busy, error,
                         syncing = syncing,
-                        syncQueued = work.any { !it.state.isFinished },
+                        syncQueued = syncQueued,
+                        manualSyncFailed = !syncQueued && work.any { it.state == WorkInfo.State.FAILED },
                         onCreate = model::openNew,
                         onOpen = model::openIssue,
                         onSync = ::syncNow,
