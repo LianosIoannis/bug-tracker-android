@@ -17,8 +17,8 @@ android {
         applicationId = "com.example.bug_tracker_android"
         minSdk = 25
         targetSdk = 37
-        versionCode = 2
-        versionName = "1.0.1"
+        versionCode = 3
+        versionName = "1.1"
 
         val baseUrl = issueApiBaseUrl.get().trim().trimEnd('/') + "/"
         require(Regex("""https?://[^\s"\\]+/""").matches(baseUrl)) {

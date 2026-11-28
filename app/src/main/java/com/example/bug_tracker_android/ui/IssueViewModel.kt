@@ -37,6 +37,7 @@ class IssueViewModel(
 ) : ViewModel() {
     val issues = repository.issues
     val failedCount = repository.failedCount
+    val statusFilter = savedState.getStateFlow<IssueStatus?>(STATUS_FILTER_KEY, null)
 
     private val _editor = MutableStateFlow(savedState.get<Bundle>(EDITOR_KEY)?.toDraft())
     val editor = _editor.asStateFlow()
@@ -44,6 +45,10 @@ class IssueViewModel(
     val busy = _busy.asStateFlow()
     private val _error = MutableStateFlow<String?>(null)
     val error = _error.asStateFlow()
+
+    fun filterByStatus(status: IssueStatus?) {
+        savedState[STATUS_FILTER_KEY] = status
+    }
 
     fun openNew() {
         if (_busy.value) return
@@ -145,6 +150,7 @@ class IssueViewModel(
 
     companion object {
         private const val EDITOR_KEY = "issue-editor"
+        private const val STATUS_FILTER_KEY = "issue-status-filter"
 
         fun factory(repository: IssueRepository) = viewModelFactory {
             initializer { IssueViewModel(repository, createSavedStateHandle()) }

@@ -61,8 +61,10 @@ Room stores saved changes and pending deletions. The editor keeps unfinished fie
 
 Tap **Sync now** to request a fresh attempt without waiting for the automatic retry delay. The request stays queued if the emulator is offline.
 
+Use **All**, **Open**, **In progress**, or **Closed** to filter the issues stored on the device. The filter works offline.
+
 ## Git workflow
 
-Use feature branches for Room and sync work, then merge them into `main`. Tag a verified release with `git tag -a v1.0 -m "First stable release"`. Branch from it with `git switch -c hotfix/issue-validation v1.0` when an urgent fix is needed. Merge the tested fix and tag the next stable release.
+The stable branch is `master`. The hotfix branch `hotfix/sync-error-feedback` started at `v1.0` and shipped in `v1.0.1`. The feature branch `feature/filter-issues-by-status` added offline status filters for `v1.1`.
 
-After adding your GitHub remote as `origin`, use `git push -u origin main`, `git push -u origin <branch>`, and `git push origin <tag>` to publish the work.
+With GitHub configured as `origin`, use `git push -u origin <branch>` to publish a branch and `git push origin <tag>` to publish a release snapshot.
