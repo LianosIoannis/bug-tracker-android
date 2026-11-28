@@ -36,6 +36,7 @@ fun IssueListScreen(
     error: String?,
     syncing: Boolean,
     syncQueued: Boolean,
+    manualSyncFailed: Boolean,
     onCreate: () -> Unit,
     onOpen: (IssueEntity) -> Unit,
     onSync: () -> Unit,
@@ -72,6 +73,13 @@ fun IssueListScreen(
             }
             if (error != null) {
                 Text(error, Modifier.padding(horizontal = 16.dp), color = MaterialTheme.colorScheme.error)
+            }
+            if (manualSyncFailed) {
+                Text(
+                    "Sync could not finish. Check that the server is running, then try again.",
+                    modifier = Modifier.padding(horizontal = 16.dp, vertical = 4.dp),
+                    color = MaterialTheme.colorScheme.error,
+                )
             }
             when {
                 issues == null -> Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
